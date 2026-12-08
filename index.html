@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS ROI Calculator</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f4f6fa}
+body{margin:0;padding:32px 16px}.wrap{max-width:900px;margin:auto}.panel{background:white;border:1px solid #e2e7ef;border-radius:16px;padding:24px;box-shadow:0 8px 28px #18243a0b}
+h1{margin:0 0 8px;font-size:28px}.muted{color:#667085}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
+label{display:block;font-weight:650;font-size:14px;margin-bottom:7px}input{width:100%;box-sizing:border-box;border:1px solid #cbd3df;border-radius:9px;padding:11px;font:inherit}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.metric{background:#f6f8fc;border-radius:12px;padding:16px}.metric small{color:#667085}.metric strong{display:block;font-size:24px;margin-top:8px}
+.note{font-size:13px;color:#667085;line-height:1.5;margin-top:20px}button{background:#1e3a8a;color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:650;cursor:pointer}
+</style></head>
+<body><main class="wrap"><section class="panel">
+<h1>SaaS ROI Calculator</h1><p class="muted">A simple value-selling demonstration. Adjust the assumptions to explore potential business impact.</p>
+<div class="grid">
+<div><label for="people">Employees affected</label><input id="people" type="number" min="1" value="80"></div>
+<div><label for="hours">Hours saved per employee / month</label><input id="hours" type="number" min="0" step=".5" value="1.5"></div>
+<div><label for="rate">Loaded hourly labour cost (A$)</label><input id="rate" type="number" min="0" value="55"></div>
+<div><label for="cost">Annual solution cost (A$)</label><input id="cost" type="number" min="0" value="36000"></div>
+</div>
+<div class="results" aria-live="polite">
+<div class="metric"><small>Annual productivity value</small><strong id="value">$79,200</strong></div>
+<div class="metric"><small>Net annual benefit</small><strong id="net">$43,200</strong></div>
+<div class="metric"><small>Illustrative ROI</small><strong id="roi">120%</strong></div>
+<div class="metric"><small>Payback period</small><strong id="payback">5.5 months</strong></div>
+</div>
+<p class="note">Method: employees × hours saved per month × loaded hourly cost × 12. Net benefit = annual productivity value − annual solution cost. ROI = net benefit ÷ solution cost. Payback = solution cost ÷ monthly productivity value. This is an illustrative model, not a forecast or guarantee. Validate assumptions with the customer, account for adoption and implementation costs, and avoid double-counting benefits.</p>
+<button onclick="window.print()">Print / Save as PDF</button>
+</section></main>
+<script>
+const ids=["people","hours","rate","cost"];
+function money(n){return new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n)}
+function calc(){
+ const [p,h,r,c]=ids.map(id=>Math.max(0,Number(document.getElementById(id).value)||0));
+ const value=p*h*r*12, net=value-c, roi=c>0?(net/c*100):null, payback=value>0?c/(value/12):null;
+ document.getElementById("value").textContent=money(value);
+ document.getElementById("net").textContent=money(net);
+ document.getElementById("roi").textContent=roi===null?"N/A":roi.toFixed(0)+"%";
+ document.getElementById("payback").textContent=payback===null?"N/A":payback.toFixed(1)+" months";
+}
+ids.forEach(id=>document.getElementById(id).addEventListener("input",calc));calc();
+</script></body></html>
